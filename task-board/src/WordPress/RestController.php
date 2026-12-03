@@ -40,7 +40,7 @@ final class RestController
 				'callback'				=> [$this, 'create'],
 				'permission_callback'	=> static fn(): bool => current_user_can('edit_posts'),
 				'args'					=> [
-					'title'		=> ['type' => 'string', 'required' => true, 'sanitize_text_fields' => 'sanitize_text_field'],
+					'title'		=> ['type' => 'string', 'required' => true, 'sanitize_callback' => 'sanitize_text_field'],
 					'priority'	=> ['type' => 'string', 'enum' => $priorities, 'default' => 'low'],
 				],
 			],
@@ -59,13 +59,13 @@ final class RestController
 	{
 		$priority = Priority::tryFrom((string) $request['priority']);
 
-		return WP_REST_Response(array_map([$this, 'toArray'], $this->tasks->list($priority)));
+		return new WP_REST_Response(array_map([$this, 'toArray'], $this->tasks->list($priority)));
 	}
 
-	public function create(WP_REST_Request $request): WP_REST_Response
+	public function create(WP_REST_Request $request): WP_REST_Response|WP_Error
 	{
 		try {
-			$this->tasks->create((string) $request['title'], (string) $request['priority']);
+			$task = $this->tasks->create((string) $request['title'], (string) $request['priority']);
 		}
 		catch(\InvalidArgumentException | \ValueError $e) {
 			return new WP_Error('tb_invalid', $e->getMessage(), ['status' => 400]);
@@ -74,16 +74,16 @@ final class RestController
 		return new WP_REST_Response($this->toArray($task), 201);
 	}
 
-	public function complete(WP_REST_REQUEST $request): WP_REST_Response
+	public function complete(WP_REST_Request $request): WP_REST_Response|WP_Error
 	{
 		try {
 			$task = $this->tasks->complete((int) $request['id']);
 		}
 		catch (TaskNotFound $e) {
-			return new TaskNotFound('tb_not_found', $e->getMessage(), ['status' => 404]);
+			return new WP_Error('tb_not_found', $e->getMessage(), ['status' => 404]);
 		}
 		catch (TaskAlreadyDone $e) {
-			return new TaskAlreadyDone('tb_already-done', $e->getMessage(), ['status' => 409]);
+			return new WP_Error('tb_already-done', $e->getMessage(), ['status' => 409]);
 		}
 
 		do_action('task_board_completed', $task);
@@ -96,7 +96,7 @@ final class RestController
 	{
 		return [
 			'id' 		=> $task->id,
-			'title' 	=> $task->title,
+			'title' 	=> $task->title->value,
 			'priority' 	=> $task->priority,
 			'done' 		=> $task->done,
 		];
