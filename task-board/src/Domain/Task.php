@@ -23,8 +23,8 @@ final readonly class Task
 		return new self($this->id, $this->title, $this->priority, true);
 	}
 
-	public function withId(): self
+	public function withId(int $id): self
 	{
-		return new self($this->id, $this->title, $this->priority, $this->done);
+		return new self($id, $this->title, $this->priority, $this->done);
 	}
 }
