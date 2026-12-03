@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TaskBoard;
 
+use TaskBoard\WordPress\Plugin;
 use TaskBoard\WordPress\TaskTable;
 
 if (!defined('ABSPATH')) {
@@ -23,3 +24,6 @@ if (!defined('ABSPATH')) {
 require_once __DIR__ . '/vendor/autoload.php';
 
 register_activation_hook(__FILE__, [TaskTable::class, 'install']);
+add_action('plugins_loaded', static function(): void {
+	Plugin::boot(__FILE__);
+});
