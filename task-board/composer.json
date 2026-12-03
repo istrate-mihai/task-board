@@ -1,0 +1,17 @@
+{
+	"name": "istrate-mihai/task-board",
+	"description": "WordPress plugin: tasks with a REST API  for an Angular front end",
+	"type": "wordpress-plugin",
+	"require": {
+		"php": ">=8.3"
+	},
+	"require-dev": {
+		"phpunit/phpunit": "^11"
+	},
+	"autoload": {
+		"psr-4": { "TaskBoard\\": "src/" }
+	},
+	"autoload-dev": {
+		"psr-4": { "TaskBoard\\Tests\\": "tests/" }
+	}
+}
